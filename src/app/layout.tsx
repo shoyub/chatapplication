@@ -1,0 +1,31 @@
+// src/app/layout.tsx
+import "./globals.css";
+import { Inter } from "next/font/google";
+import { AppProvider } from "@/context/AppContext";
+import { SocketProvider } from "@/context/SocketContext";
+import { ThemeProvider } from "@/context/ThemeContext";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata = {
+  title: "Chat App",
+  description: "A real-time chat application",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body className={inter.className}>
+        <AppProvider>
+          <ThemeProvider>
+            <SocketProvider>{children}</SocketProvider>
+          </ThemeProvider>
+        </AppProvider>
+      </body>
+    </html>
+  );
+}
