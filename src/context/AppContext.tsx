@@ -100,7 +100,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         },
       });
 
-      setChats(data.chats);
+      // backend returns { chats: [...] } or sometimes an array directly
+      if (Array.isArray(data)) setChats(data as any[]);
+      else if (data && Array.isArray((data as any).chats)) setChats((data as any).chats);
+      else setChats([]);
     } catch (error) {
       console.log(error);
     }
@@ -118,7 +121,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         },
       });
 
-      setUsers(data);
+      // the API should return an array of users, but ensure we store an array
+      if (Array.isArray(data)) setUsers(data as any[]);
+      else if (data && Array.isArray((data as any).users)) setUsers((data as any).users);
+      else setUsers([]);
     } catch (error) {
       console.log(error);
     }
