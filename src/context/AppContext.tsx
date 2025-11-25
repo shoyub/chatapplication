@@ -11,8 +11,9 @@ import Cookies from "js-cookie";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
-export const user_service = process.env.NEXT_PUBLIC_USER_SERVICE_URL;
-export const chat_service = process.env.NEXT_PUBLIC_CHAT_SERVICE_URL;
+// Use public env var when available, otherwise default to localhost for local development
+export const user_service = process.env.NEXT_PUBLIC_USER_SERVICE_URL || "http://localhost:5000";
+export const chat_service = process.env.NEXT_PUBLIC_CHAT_SERVICE_URL || "http://localhost:5002";
 
 export interface User {
   _id: string;
