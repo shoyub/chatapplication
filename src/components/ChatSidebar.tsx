@@ -137,12 +137,13 @@ const ChatSidebar = ({
                   {users
                     .filter(
                       (user) =>
-                        user.name
+                        user._id !== loggedInUser?._id &&
+                        (user.name
                           .toLowerCase()
                           .includes(searchQuery.toLowerCase()) ||
-                        user.email
-                          .toLowerCase()
-                          .includes(searchQuery.toLowerCase())
+                          user.email
+                            .toLowerCase()
+                            .includes(searchQuery.toLowerCase()))
                     )
                     .map((user) => (
                       <button

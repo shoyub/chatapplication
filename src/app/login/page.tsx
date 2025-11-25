@@ -18,6 +18,7 @@ const LoginPage = () => {
     e: React.FormEvent<HTMLElement>
   ): Promise<void> => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
 
     try {
@@ -28,6 +29,9 @@ const LoginPage = () => {
       toast.success(data.message);
       router.push(`/verify?email=${email}`);
     } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Failed to send OTP. Please try again."
+      );
     } finally {
       setLoading(false);
     }
