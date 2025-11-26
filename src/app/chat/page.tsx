@@ -1,7 +1,7 @@
 "use client";
 import ChatSidebar from "@/components/ChatSidebar";
 import Loading from "@/components/Loading";
-import { chat_service, useAppData, User } from "@/context/AppContext";
+import { chat_service, useAppData, User, Chats } from "@/context/AppContext";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -75,8 +75,32 @@ const ChatApp = () => {
       );
 
       setMessages(data.messages);
-      setUser(data.user);
-      await fetchChats();
+
+      // Resolve backend placeholder names ("Unknown User") using local users[]
+      // so the header shows the correct name even when the backend returns a
+      // fallback placeholder.
+      const placeholder = "Unknown User";
+      let resolved = data.user;
+
+      if (
+        (!resolved || resolved.name === placeholder) &&
+        users &&
+        Array.isArray(users)
+      ) {
+        // try to find the other user id from the chat messages (if available)
+        // fallback: use the data.user._id if present
+        const otherId = data.user?._id;
+        if (otherId) {
+          const found = users.find((u) => u._id === otherId);
+          if (found) resolved = found;
+        }
+      }
+
+      // Don't override the user if it's already set correctly
+      if (!user || user._id !== resolved?._id) {
+        setUser(resolved || data.user);
+      }
+      // Don't refetch chats to avoid overwriting local updates
     } catch (error) {
       console.log(error);
       toast.error("Failed to load messages");
@@ -158,9 +182,41 @@ const ChatApp = () => {
         }
       );
 
+      setUser(u); // Set user immediately to avoid "Unknown User"
+
+      // Add the new chat to the chats list with correct user data
+      const newChat: Chats = {
+        _id: data.chatId,
+        user: u,
+        chat: {
+          _id: data.chatId,
+          users: [loggedInUser!._id, u._id],
+          latestMessage: undefined,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          unseenCount: 0,
+        },
+      };
+
+      setChats((prev) => {
+        if (!prev) return [newChat];
+        // Check if chat already exists
+        const existingIndex = prev.findIndex(
+          (chat) => chat.chat._id === data.chatId
+        );
+        if (existingIndex !== -1) {
+          // Update existing chat
+          const updated = [...prev];
+          updated[existingIndex] = newChat;
+          return updated;
+        } else {
+          // Add new chat at the top
+          return [newChat, ...prev];
+        }
+      });
+
       setSelectedUser(data.chatId);
       setShowAllUser(false);
-      await fetchChats();
     } catch (error) {
       toast.error("Failed to start chat");
     }
@@ -369,13 +425,16 @@ const ChatApp = () => {
   return (
     <div className="min-h-screen flex relative overflow-hidden bg-[#111b21]">
       {/* WhatsApp style background pattern */}
-      <div className="absolute inset-0" style={{ 
-        backgroundColor: '#111b21',
-        backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h100v100H0z' fill='%23182229' fill-opacity='0.4'/%3E%3C/svg%3E")`,
-        backgroundSize: '24px 24px',
-        opacity: 0.5
-      }}></div>
-      
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundColor: "#111b21",
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h100v100H0z' fill='%23182229' fill-opacity='0.4'/%3E%3C/svg%3E")`,
+          backgroundSize: "24px 24px",
+          opacity: 0.5,
+        }}
+      ></div>
+
       <ChatSidebar
         sidebarOpen={siderbarOpen}
         setSidebarOpen={setSiderbarOpen}

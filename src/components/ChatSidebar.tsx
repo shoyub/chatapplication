@@ -205,6 +205,26 @@ const ChatSidebar = ({
         ) : chats && chats.length > 0 ? (
           <div className="space-y-2 overflow-y-auto h-full pb-4">
             {chats.map((chat) => {
+              // Prefer chat.user if available and not the placeholder "Unknown User",
+              // otherwise try to resolve the other user from the users list using the
+              // chat.users id array (exclude the loggedInUser id).
+              const resolvedUser = (() => {
+                const placeholderName = "Unknown User";
+                if (chat.user && chat.user.name && chat.user.name !== placeholderName) {
+                  return chat.user;
+                }
+
+                // try to resolve using the users prop
+                if (users && Array.isArray(chat.chat?.users)) {
+                  const otherId = chat.chat.users.find(
+                    (id: string) => id !== loggedInUser?._id
+                  );
+                  if (otherId) return users.find((u) => u._id === otherId) || chat.user;
+                }
+
+                // fallback
+                return chat.user;
+              })();
               const latestMessage = chat.chat.latestMessage;
               const isSelected = selectedUser === chat.chat._id;
               const isSentByMe = latestMessage?.sender === loggedInUser?._id;
@@ -234,7 +254,7 @@ const ChatSidebar = ({
                       <div className="w-12 h-12 rounded-full bg-gradient-to-br from-slate-700 via-slate-800 to-slate-700 flex items-center justify-center border border-slate-600/20 shadow-lg transition-all duration-300 group-hover:scale-105">
                         <UserCircle className="w-7 h-7 text-slate-300" />
                       </div>
-                      {onlineUsers.includes(chat.user._id) && (
+                      {onlineUsers.includes(resolvedUser?._id) && (
                         <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 border-2 border-slate-900 shadow-lg" />
                       )}
                     </div>
@@ -245,7 +265,7 @@ const ChatSidebar = ({
                             isSelected ? "text-white" : "text-gray-200"
                           }`}
                         >
-                          {chat.user.name}
+                          {resolvedUser?.name ?? chat.user?.name}
                         </span>
                         {unseenCount > 0 && (
                           <div className="bg-red-600 text-white text-xs font-bold rounded-full min-w-[22px] h-5.5 flex items-center justify-center px-2">

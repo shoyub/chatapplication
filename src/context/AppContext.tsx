@@ -12,8 +12,10 @@ import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
 // Use public env var when available, otherwise default to localhost for local development
-export const user_service = process.env.NEXT_PUBLIC_USER_SERVICE_URL || "http://localhost:5000";
-export const chat_service = process.env.NEXT_PUBLIC_CHAT_SERVICE_URL || "http://localhost:5002";
+export const user_service =
+  process.env.NEXT_PUBLIC_USER_SERVICE_URL || "http://localhost:5000";
+export const chat_service =
+  process.env.NEXT_PUBLIC_CHAT_SERVICE_URL || "http://localhost:5002";
 
 export interface User {
   _id: string;
@@ -24,10 +26,10 @@ export interface User {
 export interface Chat {
   _id: string;
   users: string[];
-  latestMessage: {
+  latestMessage?: {
     text: string;
     sender: string;
-  };
+  } | null;
   createdAt: string;
   updatedAt: string;
   unseenCount?: number;
@@ -102,7 +104,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
 
       // backend returns { chats: [...] } or sometimes an array directly
       if (Array.isArray(data)) setChats(data as any[]);
-      else if (data && Array.isArray((data as any).chats)) setChats((data as any).chats);
+      else if (data && Array.isArray((data as any).chats))
+        setChats((data as any).chats);
       else setChats([]);
     } catch (error) {
       console.log(error);
@@ -123,7 +126,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
 
       // the API should return an array of users, but ensure we store an array
       if (Array.isArray(data)) setUsers(data as any[]);
-      else if (data && Array.isArray((data as any).users)) setUsers((data as any).users);
+      else if (data && Array.isArray((data as any).users))
+        setUsers((data as any).users);
       else setUsers([]);
     } catch (error) {
       console.log(error);
