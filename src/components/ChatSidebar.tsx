@@ -210,7 +210,11 @@ const ChatSidebar = ({
               // chat.users id array (exclude the loggedInUser id).
               const resolvedUser = (() => {
                 const placeholderName = "Unknown User";
-                if (chat.user && chat.user.name && chat.user.name !== placeholderName) {
+                if (
+                  chat.user &&
+                  chat.user.name &&
+                  chat.user.name !== placeholderName
+                ) {
                   return chat.user;
                 }
 
@@ -219,7 +223,8 @@ const ChatSidebar = ({
                   const otherId = chat.chat.users.find(
                     (id: string) => id !== loggedInUser?._id
                   );
-                  if (otherId) return users.find((u) => u._id === otherId) || chat.user;
+                  if (otherId)
+                    return users.find((u) => u._id === otherId) || chat.user;
                 }
 
                 // fallback
